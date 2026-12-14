@@ -6,8 +6,9 @@ const catchesService = new CatchesService();
 
 export const saveCatch = async (catchData: Catch) => {
   try {
-    catchesService.addCatch(catchData);
+    await catchesService.addCatch(catchData);
   } catch (error) {
-    console.error('Error saving catch:', error);
+    console.error('[action] Error saving catch:', error);
+    throw error;
   }
 };

@@ -20,7 +20,7 @@ class MySQLRepository implements Repository<Catch> {
       const [rows] = await this.dbConnection.query('SELECT * FROM catches');
       return rows as Catch[];
     } catch (error) {
-      console.error('Error reading data from database:', error);
+      console.error('[repository] Error reading data from database:', error);
       return [];
     }
   }
@@ -42,9 +42,10 @@ class MySQLRepository implements Repository<Catch> {
         [species, weight, length, caughtBy, dateCaught, location, released]
       );
     } catch (error) {
-      console.error('Error saving data to database:', error);
+      console.error('[repository] Error saving data to database:', error);
+      throw error;
     } finally {
-      connection.release();
+      connection?.release();
     }
   }
 
@@ -60,10 +61,10 @@ class MySQLRepository implements Repository<Catch> {
       }
       return null;
     } catch (error) {
-      console.error('Error reading data from database:', error);
+      console.error('[repository] Error reading data from database:', error);
       return null;
     } finally {
-      connection.release();
+      connection?.release();
     }
   }
 }

@@ -11,6 +11,8 @@ export const CatchSchema = z.object({
   dateCaught: z.string().refine((date) => !isNaN(Date.parse(date)), {
     message: 'Invalid date format',
   }),
+  bait: z.string().optional(),
+  lure: z.string().optional(),
 });
 
 export type Catch = z.infer<typeof CatchSchema>;

@@ -17,13 +17,23 @@ class CatchesService {
   }
 
   public async getAllCatches(): Promise<Catch[]> {
-    await this.loadCatches();
-    return this.catches;
+    try {
+      await this.loadCatches();
+      return this.catches;
+    } catch (error) {
+      console.error('[service] Error fetching catches:', error);
+      throw error;
+    }
   }
 
   public async addCatch(newCatch: Catch): Promise<void> {
-    await this.repository.saveOne(newCatch);
-    this.catches.push(newCatch);
+    try {
+      await this.repository.saveOne(newCatch);
+      this.catches.push(newCatch);
+    } catch (error) {
+      console.error('[service] Error saving catch:', error);
+      throw error;
+    }
   }
 }
 

@@ -1,10 +1,10 @@
-'use client';
-import { useEffect } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { CatchSchema } from '@/data/schema';
-import FormInput from '@/components/ui/input';
-import { saveCatch } from '@/actions/catches.actions';
+"use client";
+import { useEffect } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CatchSchema } from "@/data/schema";
+import FormInput from "@/components/ui/input";
+import { saveCatch } from "@/actions/catches.actions";
 
 interface CatchFormData {
   species: string;
@@ -14,6 +14,8 @@ interface CatchFormData {
   location: string;
   released: boolean;
   dateCaught: string;
+  bait?: string;
+  lure?: string;
 }
 const NewCatchPage = () => {
   const {
@@ -21,10 +23,11 @@ const NewCatchPage = () => {
     register,
     handleSubmit,
     setValue,
+    setError,
     reset,
     formState: { errors, isSubmitting, isSubmitSuccessful },
   } = useForm<CatchFormData>({
-    mode: 'all',
+    mode: "all",
     resolver: zodResolver(CatchSchema),
   });
 
@@ -34,32 +37,40 @@ const NewCatchPage = () => {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const { latitude, longitude } = position.coords;
-          setValue('location', `${latitude}, ${longitude}`);
+          setValue("location", `${latitude}, ${longitude}`);
         },
         (error) => {
-          console.info('Error getting location:', error.toString());
-        }
+          console.info("Error getting location:", error.toString());
+        },
       );
     } else {
-      console.info('Geolocation is not supported by this browser.');
+      console.info("Geolocation is not supported by this browser.");
     }
   }, [setValue]);
 
   const onSubmit = async (data: CatchFormData) => {
-    await saveCatch(data);
-    reset();
+    console.log("Form data to submit:", data);
+    try {
+      await saveCatch(data);
+      reset();
+    } catch (error) {
+      console.error("[page] Error saving catch:", error);
+      setError("root", {
+        message: "Unable to save catch. Please try again later.",
+      });
+    }
   };
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <h1 className="text-2xl font-bold">New Catch</h1>
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-center py-32 px-16 bg-white dark:bg-black sm:items-start">
         <form
           onSubmit={handleSubmit(onSubmit)}
           noValidate
-          className="w-full max-w-md"
+          className="w-full"
           method="POST"
         >
-          <div className="mb-4">
+          <div className="mb-4 w-full">
             <label
               htmlFor="species"
               className="block text-gray-700 font-bold mb-2"
@@ -80,106 +91,7 @@ const NewCatchPage = () => {
             />
             <p>{errors.species?.message}</p>
           </div>
-          <div className="mb-4">
-            <label
-              htmlFor="length"
-              className="block text-gray-700 font-bold mb-2"
-            >
-              Length (inches)
-            </label>
-            <Controller
-              name="length"
-              control={control}
-              defaultValue={0}
-              render={({ field }) => (
-                <FormInput
-                  {...field}
-                  id="length"
-                  type="number"
-                  placeholder="Enter length"
-                />
-              )}
-            />
-            <p>{errors.length?.message}</p>
-          </div>
-          <div className="mb-4">
-            <label
-              htmlFor="weight"
-              className="block text-gray-700 font-bold mb-2"
-            >
-              Weight (lbs)
-            </label>
-            <Controller
-              name="weight"
-              control={control}
-              defaultValue={0}
-              render={({ field }) => (
-                <FormInput
-                  {...field}
-                  id="weight"
-                  type="number"
-                  placeholder="Enter weight"
-                />
-              )}
-            />
-            <p>{errors.weight?.message}</p>
-          </div>
-          <div className="mb-4">
-            <label
-              htmlFor="dateCaught"
-              className="block text-gray-700 font-bold mb-2"
-            >
-              Date Caught
-            </label>
-            <Controller
-              name="dateCaught"
-              control={control}
-              defaultValue=""
-              render={({ field }) => (
-                <FormInput
-                  {...field}
-                  id="dateCaught"
-                  type="date"
-                  placeholder="Enter date caught"
-                />
-              )}
-            />
-            <p>{errors.dateCaught?.message}</p>
-          </div>
-          <div className="mb-4">
-            <label
-              htmlFor="released"
-              className="block text-gray-700 font-bold mb-2"
-            >
-              Released{' '}
-              <input id="released" type="checkbox" {...register('released')} />
-            </label>
-
-            <p>{errors.released?.message}</p>
-          </div>
-          <div className="mb-4">
-            <label
-              htmlFor="anglerName"
-              className="block text-gray-700 font-bold mb-2"
-            >
-              Angler Name
-            </label>
-            <Controller
-              name="caughtBy"
-              control={control}
-              defaultValue=""
-              render={({ field }) => (
-                <FormInput
-                  {...field}
-                  id="anglerName"
-                  placeholder="Enter angler name"
-                  value={field.value || ''}
-                />
-              )}
-            />
-            <p>{errors.caughtBy?.message}</p>
-          </div>
-          <div className="mb-4">
+          <div className="mb-4 w-full">
             <label
               htmlFor="locationLatitude"
               className="block text-gray-700 font-bold mb-2"
@@ -195,6 +107,126 @@ const NewCatchPage = () => {
               )}
             />
             <p>{errors.location?.message}</p>
+          </div>
+          <div className="flex flex-row gap-4">
+            <div className="mb-4 w-full">
+              <label
+                htmlFor="length"
+                className="block text-gray-700 font-bold mb-2"
+              >
+                Length (inches)
+              </label>
+              <Controller
+                name="length"
+                control={control}
+                defaultValue={0}
+                render={({ field }) => (
+                  <FormInput
+                    {...field}
+                    id="length"
+                    type="number"
+                    placeholder="Enter length"
+                  />
+                )}
+              />
+              <p>{errors.length?.message}</p>
+            </div>
+            <div className="mb-4 w-full">
+              <label
+                htmlFor="weight"
+                className="block text-gray-700 font-bold mb-2"
+              >
+                Weight (lbs)
+              </label>
+              <Controller
+                name="weight"
+                control={control}
+                defaultValue={0}
+                render={({ field }) => (
+                  <FormInput
+                    {...field}
+                    id="weight"
+                    type="number"
+                    placeholder="Enter weight"
+                  />
+                )}
+              />
+              <p>{errors.weight?.message}</p>
+            </div>
+          </div>
+          <div className="mb-4 w-full">
+            <label
+              htmlFor="dateCaught"
+              className="block text-gray-700 font-bold mb-2"
+            >
+              Date Caught
+            </label>
+            <Controller
+              name="dateCaught"
+              control={control}
+              defaultValue={new Date().toISOString().split("T")[0]} // Default to today's date
+              render={({ field }) => (
+                <FormInput
+                  {...field}
+                  id="dateCaught"
+                  type="date"
+                  placeholder="Enter date caught"
+                />
+              )}
+            />
+            <p>{errors.dateCaught?.message}</p>
+          </div>
+          <div className="mb-4 flex items-center justify-between">
+            <label htmlFor="released" className="block text-gray-700 font-bold">
+              Released
+            </label>
+            <input id="released" type="checkbox" {...register("released")} />
+
+            <p>{errors.released?.message}</p>
+          </div>
+          <div className="mb-4 w-full">
+            <label
+              htmlFor="bait"
+              className="block text-gray-700 font-bold mb-2"
+            >
+              Bait
+            </label>
+            <Controller
+              name="bait"
+              control={control}
+              defaultValue=""
+              render={({ field }) => (
+                <FormInput
+                  {...field}
+                  id="bait"
+                  type="text"
+                  value={field.value ?? ""}
+                />
+              )}
+            />
+            <p>{errors.bait?.message}</p>
+          </div>
+          <div className="mb-4 w-full">
+            <label
+              htmlFor="lure"
+              className="block text-gray-700 font-bold mb-2"
+            >
+              Lure
+            </label>
+            <Controller
+              name="lure"
+              control={control}
+              defaultValue=""
+              render={({ field }) => (
+                <FormInput
+                  {...field}
+                  id="lure"
+                  type="text"
+                  value={field.value ?? ""}
+                />
+              )}
+            />
+            <p>{errors.lure?.message}</p>
           </div>
           <button
             type="submit"
@@ -217,7 +249,10 @@ const NewCatchPage = () => {
               </ul>
             </div>
           )}
-          {isSubmitSuccessful && <p className="mt-4 text-green-500">Form submitted successfully!</p>}
+
+          {isSubmitSuccessful && (
+            <p className="mt-4 text-green-500">Form submitted successfully!</p>
+          )}
         </div>
       </main>
     </div>

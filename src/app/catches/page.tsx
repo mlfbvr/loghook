@@ -1,6 +1,33 @@
-import CatchesService from '@/services/catches';
-import type { Catch } from '@/data/schema';
+import CatchesService from "@/services/catches";
+import type { Catch } from "@/data/schema";
+import { clsx } from "clsx";
 
+const CatchCard = ({ catchItem }: { catchItem: Catch }) => {
+  return (
+    <div
+      className={clsx("border p-4 rounded shadow mb-4 w-full text-gray-700", {
+        "bg-green-300": catchItem.released,
+        "bg-blue-300": !catchItem.released,
+      })}
+    >
+      <div className="flex justify-between items-center mb-2">
+        <h2 className="text-xl font-bold">{catchItem.species}</h2>
+        <p>
+          Date Caught: {new Date(catchItem.dateCaught).toLocaleDateString()}
+        </p>
+      </div>
+      <p>Location: {catchItem.location}</p>
+      <div className="flex justify-between items-center mb-2">
+        <p>Weight: {catchItem.weight} lbs</p>
+        <p>Length: {catchItem.length} inches</p>
+      </div>
+      <div className="flex justify-between items-center mb-2">
+        <p>Lure: {catchItem.lure ?? "Not specified"}</p>
+        <p>Bait: {catchItem.bait ?? "Not specified"}</p>
+      </div>
+    </div>
+  );
+};
 const CatchesPage = async () => {
   const catchesService = new CatchesService();
 
@@ -15,14 +42,11 @@ const CatchesPage = async () => {
             in the header.
           </p>
         ) : (
-          <ul>
+          <>
             {catches.map((catchItem, index) => (
-              <li key={index}>
-                {catchItem.species} - {catchItem.weight} lbs -{' '}
-                {new Date(catchItem.dateCaught).toLocaleDateString()}
-              </li>
+              <CatchCard key={index} catchItem={catchItem} />
             ))}
-          </ul>
+          </>
         )}
       </main>
     </div>
