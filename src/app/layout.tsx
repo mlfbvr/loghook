@@ -1,33 +1,33 @@
-import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
-import './globals.css';
-import Header from '@/components/header/header';
-import Footer from '@/components/footer/footer';
-import Subheader from '@/components/subheader/subheader';
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+import Header from "@/components/header/header";
+import Footer from "@/components/footer/footer";
+import Subheader from "@/components/subheader/subheader";
 
 const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: 'Loghook',
+  title: "Loghook",
   description:
-    'A fishing log application built with Next.js, TypeScript, and Tailwind CSS.',
+    "A fishing log application built with Next.js, TypeScript, and Tailwind CSS.",
 };
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col justify-between">
         <Header />
         <Subheader />
         {children}
